@@ -1155,3 +1155,7 @@
   font-variant-numeric: tabular-nums;
   opacity: 0.7;
 }
+
+p, li, figcaption {
+  text-wrap: pretty;
+}
