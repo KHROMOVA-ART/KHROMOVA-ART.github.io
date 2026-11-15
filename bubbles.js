@@ -25,8 +25,8 @@
   const padTop = () => headerBottom;
   const padBottom = (h) => (footerTop > 0 ? h - footerTop : 90);
   const PAD_SIDE = 24;
-  const SPEED_MIN = 14; // px/s
-  const SPEED_MAX = 30;
+  const SPEED_MIN = 8; // px/s
+  const SPEED_MAX = 16;
   const THROW_MAX = 700; // макс. скорость броска
   const DRAG_THRESHOLD = 5; // px — меньше считается кликом
 
