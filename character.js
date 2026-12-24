@@ -74,6 +74,26 @@ async function init() {
   // размеры задаём и здесь, чтобы холст не зависел от того, успел ли загрузиться CSS
   Object.assign(renderer.domElement.style, { display: "block", width: "100%", height: "100%" });
 
+  const draco = new DRACOLoader().setDecoderPath(DRACO_URL);
+  const loader = new GLTFLoader().setDRACOLoader(draco);
+  const textureLoader = new THREE.TextureLoader();
+  // Как у текстур из glTF: без переворота по Y, цветовые карты в sRGB.
+  const loadTex = (url, isColor) =>
+    textureLoader.loadAsync(url).then((texture) => {
+      texture.flipY = false;
+      texture.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+      return texture;
+    });
+  const characterAssets = Promise.all([
+    loader.loadAsync(MODEL_URL),
+    loadTex(FX_URLS.coat, false),
+    loadTex(FX_URLS.pearl, false),
+    loadTex(FX_URLS.sheen, true),
+    loadTex(FX_URLS.mr, false),
+  ]);
+  // Если настройка WebGL завершится раньше с ошибкой, запросы всё равно могут закончиться позже.
+  characterAssets.catch(() => {});
+
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
   // Светлая дневная студия (high-key): голубое «небо» сверху и сзади, тёплое солнце спереди,
@@ -121,25 +141,7 @@ async function init() {
 
   const camera = new THREE.PerspectiveCamera(22, 1, 0.05, 100);
 
-  const draco = new DRACOLoader().setDecoderPath(DRACO_URL);
-  const loader = new GLTFLoader().setDRACOLoader(draco);
-  const textureLoader = new THREE.TextureLoader();
-  // как у текстур из glTF: без переворота по Y; цветовые — в sRGB, карты данных — линейные
-  const loadTex = (url, isColor) =>
-    textureLoader.loadAsync(url).then((texture) => {
-      texture.flipY = false;
-      texture.colorSpace = isColor ? THREE.SRGBColorSpace : THREE.NoColorSpace;
-      return texture;
-    });
-  const [gltf, halfMap, closedMap, coatMap, pearlMap, sheenMap, mrMap] = await Promise.all([
-    loader.loadAsync(MODEL_URL),
-    loadTex(BLINK_URLS.half, true),
-    loadTex(BLINK_URLS.closed, true),
-    loadTex(FX_URLS.coat, false),
-    loadTex(FX_URLS.pearl, false),
-    loadTex(FX_URLS.sheen, true),
-    loadTex(FX_URLS.mr, false),
-  ]);
+  const [gltf, coatMap, pearlMap, sheenMap, mrMap] = await characterAssets;
   const model = gltf.scene;
   scene.add(model);
   model.traverse((node) => {
@@ -210,12 +212,6 @@ async function init() {
   if (!skinMaterial?.map) throw new Error("У модели нет основной текстуры");
 
   const openMap = skinMaterial.map;
-  for (const map of [halfMap, closedMap]) {
-    map.wrapS = openMap.wrapS;
-    map.wrapT = openMap.wrapT;
-    map.anisotropy = renderer.capabilities.getMaxAnisotropy();
-    renderer.initTexture(map);
-  }
 
   model.updateMatrixWorld(true);
   const box = new THREE.Box3().setFromObject(model);
@@ -350,21 +346,30 @@ async function init() {
   window.addEventListener("pointerdown", onPointer, { passive: true });
 
   // ---------- моргание: кадры open → half → closed → half → open ----------
-  const BLINK_FRAMES = [
-    [0, halfMap],
-    [45, closedMap],
-    [125, halfMap],
-    [170, openMap],
-  ];
-  let nextBlink = performance.now() + 1800;
+  let blinkFrames = [];
+  let halfMap;
+  let closedMap;
+  let nextBlink = Infinity;
   let blinkStart = -1;
   let doubleBlink = false;
+  const loadBlinkFrames = async () => {
+    const maps = await Promise.all([loadTex(BLINK_URLS.half, true), loadTex(BLINK_URLS.closed, true)]);
+    for (const map of maps) {
+      map.wrapS = openMap.wrapS;
+      map.wrapT = openMap.wrapT;
+      map.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      renderer.initTexture(map);
+    }
+    [halfMap, closedMap] = maps;
+    blinkFrames = [[0, halfMap], [45, closedMap], [125, halfMap], [170, openMap]];
+    nextBlink = performance.now() + 1800;
+  };
   const updateBlink = (now) => {
     if (blinkStart < 0 && now >= nextBlink) blinkStart = now;
     if (blinkStart < 0) return;
     const t = now - blinkStart;
     let map = openMap;
-    for (const [at, frameMap] of BLINK_FRAMES) if (t >= at) map = frameMap;
+    for (const [at, frameMap] of blinkFrames) if (t >= at) map = frameMap;
     if (skinMaterial.map !== map) {
       skinMaterial.map = map;
       for (const glint of glints) glint.visible = map === openMap;
@@ -388,7 +393,11 @@ async function init() {
   }).observe(document.querySelector(".hero"));
 
   if (new URLSearchParams(location.search).has("character-debug")) {
-    window.__character = { THREE, renderer, scene, camera, model, neckRig, headRig, applyLook, skinMaterial, openMap, halfMap, closedMap, glints };
+    window.__character = {
+      THREE, renderer, scene, camera, model, neckRig, headRig, applyLook, skinMaterial, openMap, glints,
+      get halfMap() { return halfMap; },
+      get closedMap() { return closedMap; },
+    };
   }
 
   const headPos = new THREE.Vector3();
@@ -435,6 +444,7 @@ async function init() {
     if (!announced) {
       announced = true;
       announceReady();
+      loadBlinkFrames().catch((error) => console.warn("Не удалось загрузить текстуры моргания", error));
     }
   });
 }

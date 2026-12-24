@@ -14,8 +14,22 @@
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Michroma&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="./styles.css?v=bubble-orbit" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+        }
+      }
+    </script>
+    <link rel="modulepreload" href="./character.js?v=fast-character" />
+    <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js" crossorigin />
+    <link rel="preload" href="./assets/models/figurka.glb" as="fetch" crossorigin />
+    <link rel="preload" href="https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/draco/gltf/draco_wasm_wrapper.js" as="fetch" crossorigin />
+    <link rel="preload" href="https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/draco/gltf/draco_decoder.wasm" as="fetch" crossorigin />
   </head>
   <body>
     <div class="page-shell">
@@ -342,18 +356,10 @@
         </section>
       </div>
     </div>
-    <script type="importmap">
-      {
-        "imports": {
-          "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
-          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
-        }
-      }
-    </script>
     <script src="./typograf.js?v=fig-125"></script>
     <script src="./script.js?v=bubble-orbit"></script>
     <script src="./glass.js?v=fig-125"></script>
     <script src="./bubbles.js?v=bubble-orbit"></script>
-    <script type="module" src="./character.js?v=fig-125"></script>
+    <script type="module" src="./character.js?v=fast-character"></script>
   </body>
 </html>
