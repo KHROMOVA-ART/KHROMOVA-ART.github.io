@@ -15,7 +15,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Michroma&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./styles.css?v=project-navigation" />
+    <link rel="stylesheet" href="./styles.css?v=restored-projects" />
   </head>
   <body>
     <div class="loader" id="loader" aria-live="polite">
@@ -37,7 +37,6 @@
           <div class="topbar__left-copy">
             От&nbsp;анализа и&nbsp;концепции до&nbsp;команды, сайта, презентации и&nbsp;визуального мира проекта.
           </div>
-          <a class="projects-cta topbar__projects-cta" href="./projects.html">Смотреть проекты <span aria-hidden="true">→</span></a>
         </div>
         <div class="topbar__right-frame">
           <div class="topbar__group topbar__group--about">
@@ -63,7 +62,7 @@
         </div>
         <div class="topbar__mobile-panel" id="topbar-mobile-panel" aria-hidden="true">
           <nav class="topbar__mobile-nav" aria-label="Мобильная навигация по разделам">
-            <a href="./projects.html">смотреть проекты</a>
+            <a href="./projects.html">все проекты</a>
             <a href="./tools.html">архив</a>
             <button class="topbar__mobile-journey" id="journey-trigger-mobile" type="button" aria-haspopup="dialog" aria-controls="journey-modal">резюме</button>
           </nav>
@@ -109,10 +108,7 @@
           </div>
           <div class="hero__veil" aria-hidden="true"></div>
           <div class="hero__sections-veil" id="hero-sections-veil" aria-hidden="true"></div>
-          <div class="hero__actions">
-            <a class="projects-cta" href="./projects.html">Смотреть проекты <span aria-hidden="true">→</span></a>
-            <button class="hero__projects" id="hero-projects" type="button" aria-expanded="false">Категории</button>
-          </div>
+          <button class="hero__projects" id="hero-projects" type="button" aria-expanded="false">проекты</button>
           <a class="hero__bubble hero__bubble--env" href="./projects.html?tag=env">средовой<br />дизайн</a>
           <a class="hero__bubble hero__bubble--product" href="./projects.html?tag=product">продуктовый<br />дизайн</a>
           <a class="hero__bubble hero__bubble--motion" href="./projects.html?tag=motion">арт-дирекшн<br />анимации</a>
@@ -128,7 +124,9 @@
           <a class="hero__bubble hero__bubble--fun" href="./projects.html?tag=fun">дурачество</a>
           <div class="hero__footer">
             <nav class="hero__bottom-nav" aria-label="Навигация по разделам">
-              <a class="archive-link archive-link--start" href="./tools.html">архив<span class="archive-bubble" aria-hidden="true">созданные мною<br />дизайн-инструменты</span></a>
+              <a class="archive-link archive-link--start" href="./projects.html">проекты<span class="archive-bubble" aria-hidden="true">библиотека<br />всех моих работ</span></a>
+              <span>•</span>
+              <a class="archive-link" href="./tools.html">архив<span class="archive-bubble" aria-hidden="true">созданные мною<br />дизайн-инструменты</span></a>
             </nav>
             <button class="hero__bottom-note" id="journey-trigger" type="button" aria-haspopup="dialog" aria-controls="journey-modal">
               резюме<span class="archive-bubble" aria-hidden="true">больше о моём опыте<br />и профессиональном пути</span>
@@ -361,7 +359,7 @@
       }
     </script>
     <script src="./typograf.js?v=fig-125"></script>
-    <script src="./script.js?v=project-navigation"></script>
+    <script src="./script.js?v=restored-projects"></script>
     <script src="./glass.js?v=fig-125"></script>
     <script src="./bubbles.js?v=direct-sections"></script>
     <script type="module" src="./character.js?v=fig-125"></script>

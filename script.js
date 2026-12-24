@@ -295,7 +295,7 @@ if (topbar && topbarMenuButton) {
 }
 
 
-// мобильная главная: разделы спрятаны в кнопку «Категории» — по нажатию фон плавно мутнеет,
+// мобильная главная: разделы спрятаны в кнопку «проекты» — по нажатию фон плавно мутнеет,
 // пузыри разделов вылетают из кнопки двумя колонками «ёлочкой»; тап по фону прячет их обратно
 (() => {
   const canvas = document.querySelector(".hero__canvas");
@@ -308,11 +308,9 @@ if (topbar && topbarMenuButton) {
   const layout = () => {
     if (!mobile.matches) return;
     const w = canvas.clientWidth;
-    const canvasBox = canvas.getBoundingClientRect();
-    const toggleBox = toggle.getBoundingClientRect();
-    const top = toggleBox.bottom - canvasBox.top;
-    const ox = toggleBox.left - canvasBox.left + toggleBox.width / 2;
-    const oy = top - toggleBox.height / 2;
+    const top = toggle.offsetTop + toggle.offsetHeight;
+    const ox = w / 2;
+    const oy = toggle.offsetTop + toggle.offsetHeight / 2;
     // шаг рядов — от свободной высоты, чтобы все пузыри помещались и на низком экране;
     // если в две колонки не влезают (телефон на боку) — раскладываем в четыре
     const room = Math.min(canvas.clientHeight, window.innerHeight) - top;
@@ -326,7 +324,7 @@ if (topbar && topbarMenuButton) {
       const row = Math.floor(i / cols);
       // лёгкий разброс, чтобы колонки не выглядели таблицей
       const jitter = ((i * 37) % 17) - 8;
-      const tx = w / 2 + (col - (cols - 1) / 2) * gapX + jitter;
+      const tx = ox + (col - (cols - 1) / 2) * gapX + jitter;
       const ty = top + lead + row * step + (col % 2 ? step / 2 : 0);
       b.style.setProperty("--tx", `${tx}px`);
       b.style.setProperty("--ty", `${ty}px`);

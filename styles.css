@@ -308,33 +308,12 @@ body {
   max-width: 368px;
 }
 
-.projects-cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: fit-content;
-  min-height: 44px;
-  padding: 8px 16px;
-  border-radius: 100px;
-  background: #312723;
-  color: #fff;
-  font: 16px/1.2 "Cygre Medium", "Helvetica Neue", Arial, sans-serif;
-  text-decoration: none;
-}
-
-.projects-cta:hover {
-  background: #513f37;
-}
-
-.projects-cta:focus-visible,
 .hero__projects:focus-visible {
   outline: 2px solid #312723;
   outline-offset: 3px;
 }
 
-.topbar__compact-role,
-.topbar.topbar--compact .topbar__projects-cta {
+.topbar__compact-role {
   display: none;
 }
 
@@ -1974,8 +1953,8 @@ main {
   background: #fff;
 }
 
-/* На мобильном «Категории» открывают пузыри. Главная ссылка ведёт сразу в проекты. */
-.hero__actions,
+/* На мобильном кнопка «проекты» открывает направления. */
+.hero__projects,
 .hero__sections-veil {
   display: none;
 }
@@ -1991,21 +1970,20 @@ main {
     top: 150px;
   }
 
-  .hero__actions {
+  .hero__projects {
     position: absolute;
     z-index: 7;
-    top: 108px;
-    inset-inline: 12px;
+    top: 114px;
+    left: 50%;
     display: flex;
-    gap: 8px;
+    align-items: center;
     justify-content: center;
-  }
-
-  .hero__projects {
-    min-height: 44px;
-    padding: 8px 14px;
+    width: 206px;
+    height: 76px;
+    padding: 14px 34px;
     border: 0;
-    border-radius: 100px;
+    border-radius: 29.677px;
+    translate: -50% 0;
     background: linear-gradient(155.18deg, rgba(255, 255, 255, 0.48) 5.61%, rgba(255, 255, 255, 0.48) 15.53%, rgba(227, 157, 231, 0.24) 46.1%, rgba(255, 255, 255, 0.24) 105.36%);
     -webkit-backdrop-filter: blur(6px) saturate(1.4);
     backdrop-filter: blur(6px) saturate(1.4);
@@ -2016,8 +1994,9 @@ main {
       0 1.187px 8.903px rgba(255, 255, 255, 0.38);
     color: #312723;
     font-family: "Cygre Medium", "Helvetica Neue", Arial, sans-serif;
-    font-size: 16px;
-    line-height: 1.2;
+    font-size: 20px;
+    line-height: 1.05;
+    text-transform: lowercase;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     transition: scale 520ms cubic-bezier(0.34, 1.7, 0.5, 1);

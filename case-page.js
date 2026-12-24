@@ -98,6 +98,7 @@
   const index = cases.findIndex((c) => c.id === params.get("id"));
   if (!root || index < 0) return;
   const item = cases[index];
+  const { showcase } = item;
   document.title = `${item.title} — Екатерина Хромова`;
   if (selectedTag) {
     const back = document.getElementById("case-back");
@@ -106,7 +107,7 @@
     back.setAttribute("aria-label", `Вернуться в раздел «${tags[selectedTag]}»`);
   }
 
-  // структура рассказа: шапка → обложка → разделы (основное, исследование, процесс, результат) → ещё кейсы
+  // У отобранных кейсов шапка короче, а полный процесс раскрывается после результата.
   const head = el("header", "case__head");
   const labels = el("p", "case__labels", [item.discipline, item.stage].filter(Boolean).join(" • "));
   // слова через дефис не разрываем («ии-киностудии» целиком на одной строке)
@@ -116,7 +117,7 @@
     else if (part) title.append(part);
   });
   head.append(labels, title);
-  if (item.subtitle) head.append(el("p", "case__subtitle", item.subtitle));
+  if (item.subtitle && !showcase) head.append(el("p", "case__subtitle", item.subtitle));
   const tagRow = el("div", "case__tags");
   for (const t of item.tags) {
     const a = el("a", "case__tag", tags[t]);
@@ -130,7 +131,7 @@
     a.rel = "noopener";
     tagRow.append(a);
   }
-  head.append(tagRow);
+  if (!showcase) head.append(tagRow);
 
   // картинка по имени файла → кнопка, открывающая её в просмотрщике
   const shownImages = new Set();
@@ -198,6 +199,23 @@
     };
     coverImg.addEventListener("load", fitCover, { once: true });
     if (coverImg.complete) fitCover();
+  }
+
+  const overview = [head, cover];
+  if (showcase) {
+    const results = shots(showcase.images, "case__gallery case__results");
+    results.setAttribute("role", "group");
+    results.setAttribute("aria-label", "Финальные кадры");
+
+    const brief = el("div", "case__brief");
+    const fields = el("dl", "case__brief-fields");
+    for (const [label, text] of [["Задача", showcase.task], ["Моя роль", showcase.role]]) {
+      const field = el("div", "case-section__item");
+      field.append(el("dt", "case-section__heading", label), el("dd", "case-section__text", text));
+      fields.append(field);
+    }
+    brief.append(fields, tagRow);
+    overview.push(results, brief);
   }
 
   const body = [];
@@ -342,7 +360,13 @@
     footer.append(grid);
   }
 
-  root.replaceChildren(head, cover, ...body, footer);
+  if (showcase) {
+    const materials = el("details", "case__materials");
+    materials.append(el("summary", "case__materials-summary", "Дополнительные материалы"), ...body);
+    root.replaceChildren(...overview, materials, footer);
+  } else {
+    root.replaceChildren(...overview, ...body, footer);
+  }
 
   // --- доска на весь экран: доска Figma — плитки Deep Zoom (OpenSeadragon грузится только при открытии),
   // канвас Obsidian (canvas.json) — рисуется сам, см. canvas-board.js ---
