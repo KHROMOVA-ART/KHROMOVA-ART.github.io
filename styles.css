@@ -1628,122 +1628,13 @@ main {
   }
 }
 
-/* --- окно раздела: круглые пузыри проектов выплывают из нажатого бабла --- */
-
-.orbit {
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  justify-items: center;
-  gap: 12px;
-  padding: clamp(28px, 5vh, 56px) clamp(16px, 4vw, 72px) clamp(24px, 5vh, 48px);
-  /* пустые места пропускают клик к фону — он закрывает окно */
-  pointer-events: none;
-}
-
-.orbit__title {
-  margin: 0;
-  color: #312723;
-  font-family: "Bimbo", "Cygre Book", "Helvetica Neue", Arial, sans-serif;
-  font-weight: 400;
-  font-size: clamp(22px, 2vw, 34px);
-  line-height: 1.2;
-  text-transform: uppercase;
-  text-shadow: 0 1px 12px rgba(255, 255, 255, 0.8);
-}
-
-.orbit__stage {
-  position: relative;
-  width: 100%;
-  min-height: 0;
-}
-
-.orbit__item {
-  position: absolute;
-  animation: orbitEmerge 1300ms cubic-bezier(0.16, 1, 0.3, 1) both;
-  will-change: transform, opacity;
-}
-
-/* пузырь по макету (Figma 105:7): заставка на весь круг,
-   сверху круглая стеклянная линза — у края преломляет картинку с радужной каймой (glass.js) */
-.orbit__bubble {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  pointer-events: auto;
-  animation: orbitFloat 6.5s ease-in-out infinite;
-  transition: scale 700ms cubic-bezier(0.22, 1.4, 0.4, 1);
-}
-
-.orbit__item:nth-child(2n) .orbit__bubble { animation-duration: 7.4s; animation-delay: -2s; }
-.orbit__item:nth-child(3n) .orbit__bubble { animation-duration: 5.8s; animation-delay: -3.5s; }
-
-.orbit__bubble img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  object-fit: cover;
-  opacity: 0;
-  transition: opacity 450ms ease;
-}
-
-/* пока заставка грузится — мягкое перламутровое пятно вместо пустого круга */
-.orbit__bubble {
-  background: radial-gradient(circle at 35% 30%, #fbf8f4, #e7e0da 70%);
-}
-
-.orbit__bubble.is-loaded img {
-  opacity: 1;
-}
-
-.orbit__glass {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  overflow: hidden;
-  box-shadow:
-    0 1.141px 1.141px rgba(253, 219, 146, 0.25),
-    0 -2.281px 8.903px rgba(167, 178, 235, 0.38),
-    0 1.187px 8.903px rgba(255, 255, 255, 0.38);
-}
-
-/* без настоящей линзы (Safari, Firefox): мягкое стекло с бликом по краю */
-.orbit__glass:not(.is-liquid) {
-  background: radial-gradient(farthest-side, rgba(255, 255, 255, 0) 80%, rgba(255, 255, 255, 0.45) 100%);
-  -webkit-backdrop-filter: blur(1.5px) saturate(1.3);
-  backdrop-filter: blur(1.5px) saturate(1.3);
-  -webkit-mask: radial-gradient(farthest-side, transparent 82%, #000 90%);
-  mask: radial-gradient(farthest-side, transparent 82%, #000 90%);
-}
-
-/* пузыри проектов — лёгкое стекло без фильтров: жидкая линза пересчитывалась каждый кадр покачивания
-   и сайт тормозил. Тень на самом пузыре, сверху блик, светлая кромка и перламутровый кант */
-.orbit__bubble {
-  box-shadow:
-    0 1.141px 1.141px rgba(253, 219, 146, 0.25),
-    0 -2.281px 8.903px rgba(167, 178, 235, 0.38),
-    0 1.187px 8.903px rgba(255, 255, 255, 0.38);
-}
-
-.orbit__bubble .orbit__glass,
-.cv-photo__bubble .orbit__glass {
-  display: none;
-}
-
-/* то же лёгкое стекло у фото в резюме: пузырь всё время плывёт, фильтр там так же тормозил */
+/* Стеклянный край фотографии в резюме */
 .cv-photo__bubble {
   box-shadow:
     0 -2.281px 8.903px rgba(167, 178, 235, 0.38),
     0 10px 30px rgba(49, 39, 35, 0.12);
 }
 
-.orbit__bubble::after,
 .cv-photo__bubble::after {
   content: "";
   position: absolute;
@@ -1756,7 +1647,6 @@ main {
   pointer-events: none;
 }
 
-.orbit__bubble::before,
 .cv-photo__bubble::before {
   content: "";
   position: absolute;
@@ -1772,67 +1662,13 @@ main {
   pointer-events: none;
 }
 
-.orbit__bubble:hover,
-.orbit__bubble:focus-visible {
-  scale: 1.07;
-}
-
-.orbit__empty {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  max-width: 520px;
-  margin: auto;
-  color: #312723;
-  font-family: "Cygre Light", "Helvetica Neue", Arial, sans-serif;
-  font-size: 19px;
-  line-height: 1.35;
-  text-align: center;
-}
-
-.orbit__related {
-  color: #312723;
-  font-family: "Bimbo", "Cygre Book", "Helvetica Neue", Arial, sans-serif;
-  font-size: 20px;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
-  text-transform: uppercase;
-  pointer-events: auto;
-  transition: opacity 180ms ease;
-}
-
-.orbit__related:hover {
-  opacity: 0.62;
-}
-
-.orbit__related[hidden] {
-  display: none;
-}
-
-.showcase__close.orbit__close {
+.cv-modal .showcase__close {
   position: fixed;
   top: clamp(16px, 3vh, 32px);
   right: clamp(16px, 2.6vw, 50px);
 }
 
-/* вылет из бабла раздела: мягко, без отскока */
-@keyframes orbitEmerge {
-  from {
-    transform: translate(var(--fx, 0), var(--fy, 0)) scale(0.12);
-    opacity: 0;
-  }
-  35% {
-    opacity: 1;
-  }
-  to {
-    transform: none;
-    opacity: 1;
-  }
-}
-
-@keyframes orbitFloat {
+@keyframes cvPhotoFloat {
   0%,
   100% {
     translate: 0 0;
@@ -1840,155 +1676,6 @@ main {
   50% {
     translate: 0 -10px;
   }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .orbit__item,
-  .orbit__bubble {
-    animation: none;
-  }
-}
-
-/* лопание: пузырь чуть раздувается и исчезает, по краю вспыхивает кольцо, разлетаются капли */
-.orbit__item.is-popping {
-  animation: none;
-}
-
-.orbit__item.is-popping .orbit__bubble {
-  pointer-events: none;
-  animation: orbitPop 360ms cubic-bezier(0.3, 0, 0.6, 1) var(--pop-delay, 0ms) forwards;
-}
-
-.orbit__item.is-popping::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.9);
-  box-shadow: 0 0 18px rgba(200, 220, 255, 0.6);
-  opacity: 0;
-  pointer-events: none;
-  animation: orbitRing 420ms ease-out calc(var(--pop-delay, 0ms) + 200ms) forwards;
-}
-
-.orbit__drop {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: var(--size, 10px);
-  height: var(--size, 10px);
-  margin: calc(var(--size, 10px) / -2) 0 0 calc(var(--size, 10px) / -2);
-  border-radius: 50%;
-  background: radial-gradient(circle at 32% 28%, #fff 0 20%, rgba(200, 218, 255, 0.85) 48%, rgba(255, 180, 220, 0.6) 100%);
-  box-shadow:
-    inset -1px -1px 2px rgba(110, 130, 200, 0.45),
-    0 0 0 1px rgba(255, 255, 255, 0.7),
-    0 3px 8px rgba(49, 39, 35, 0.18);
-  opacity: 0;
-  pointer-events: none;
-  animation: orbitDrop 520ms cubic-bezier(0.2, 0.7, 0.3, 1) calc(var(--pop-delay, 0ms) + 220ms) forwards;
-}
-
-@keyframes orbitPop {
-  0% {
-    scale: 1;
-    opacity: 1;
-    filter: none;
-  }
-  60% {
-    scale: 1.12;
-    opacity: 1;
-    filter: brightness(1.15);
-  }
-  100% {
-    scale: 1.3;
-    opacity: 0;
-    filter: blur(6px) brightness(1.4);
-  }
-}
-
-@keyframes orbitRing {
-  0% {
-    opacity: 0.9;
-    scale: 1.1;
-  }
-  100% {
-    opacity: 0;
-    scale: 1.45;
-  }
-}
-
-@keyframes orbitDrop {
-  0% {
-    opacity: 0;
-    transform: translate(calc(var(--dx) * 0.55), calc(var(--dy) * 0.55)) scale(1);
-  }
-  15% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    transform: translate(var(--dx), calc(var(--dy) + 24px)) scale(0.3);
-  }
-}
-
-/* фон окна раздела мутнеет плавно с момента клика по баблу и так же плавно проясняется при закрытии */
-.orbit-modal,
-.orbit-modal.is-open {
-  opacity: 1;
-}
-
-.orbit-modal {
-  transition: visibility 0s linear 700ms;
-}
-
-.orbit-modal.is-open {
-  transition: visibility 0s;
-}
-
-.orbit-modal .journey-modal__backdrop {
-  background: rgba(49, 39, 35, 0);
-  -webkit-backdrop-filter: blur(0);
-  backdrop-filter: blur(0);
-  transition:
-    background 700ms ease,
-    -webkit-backdrop-filter 700ms ease,
-    backdrop-filter 700ms ease;
-}
-
-.orbit-modal.is-open .journey-modal__backdrop {
-  background: rgba(49, 39, 35, 0.18);
-  -webkit-backdrop-filter: blur(6px);
-  backdrop-filter: blur(6px);
-  transition:
-    background 1100ms cubic-bezier(0.22, 1, 0.36, 1),
-    -webkit-backdrop-filter 1100ms cubic-bezier(0.22, 1, 0.36, 1),
-    backdrop-filter 1100ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.orbit-modal .orbit__title,
-.orbit-modal .orbit__close,
-.orbit-modal .orbit__related,
-.orbit-modal .orbit__empty {
-  opacity: 0;
-  transition: opacity 400ms ease;
-}
-
-.orbit-modal.is-open .orbit__title,
-.orbit-modal.is-open .orbit__close,
-.orbit-modal.is-open .orbit__related,
-.orbit-modal.is-open .orbit__empty {
-  opacity: 1;
-  transition: opacity 700ms ease 150ms;
-}
-
-/* у кружка закрытия сохраняем пружинку при наведении */
-.orbit-modal .orbit__close {
-  transition: opacity 400ms ease, scale 500ms cubic-bezier(0.34, 1.7, 0.5, 1);
-}
-
-.orbit-modal.is-open .orbit__close {
-  transition: opacity 700ms ease 150ms, scale 500ms cubic-bezier(0.34, 1.7, 0.5, 1);
 }
 
 /* резюме: текст справа, слева по экрану плавает фото в стеклянном пузыре (script.js) */
@@ -2203,7 +1890,7 @@ main {
     --d: 150px;
     position: relative;
     transform: none !important;
-    animation: orbitFloat 6.5s ease-in-out infinite;
+    animation: cvPhotoFloat 6.5s ease-in-out infinite;
   }
 
   .cv__name {

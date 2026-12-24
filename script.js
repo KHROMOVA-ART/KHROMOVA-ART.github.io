@@ -163,20 +163,14 @@ const closeModal = (modal) => {
   syncCovered();
 };
 
-// окно раздела закрывается своей анимацией (пузыри лопаются), остальные — сразу
-const requestClose = (modal) => {
-  if (modal.id === "section-modal" && window.popSectionModal) window.popSectionModal();
-  else closeModal(modal);
-};
-
 for (const item of journeyCloseItems) {
-  item.addEventListener("click", () => requestClose(item.closest(".journey-modal")));
+  item.addEventListener("click", () => closeModal(item.closest(".journey-modal")));
 }
 
 window.addEventListener("keydown", (event) => {
   const openedModal = document.querySelector(".journey-modal.is-open");
   if (event.key === "Escape" && openedModal) {
-    requestClose(openedModal);
+    closeModal(openedModal);
   }
 });
 
@@ -234,162 +228,6 @@ if (journeyTrigger && journeyModal) {
 }
 
 // окно раздела по клику на бабл: из него выплывают круглые пузыри проектов с заставками,
-// клик по пузырю ведёт на страницу кейса (клик отличает от перетаскивания bubbles.js)
-const sectionModal = document.getElementById("section-modal");
-if (sectionModal) {
-  const title = document.getElementById("orbit-title");
-  const stage = document.getElementById("orbit-stage");
-  const related = document.getElementById("orbit-related");
-  let current = null; // { items, origin } — чтобы переразложить пузыри при смене размера окна
-
-  // раскладка: столько рядов, чтобы пузыри получились как можно крупнее и все влезли
-  const layout = (n, w, h) => {
-    const gap = 1.16;
-    const cap = Math.min(340, Math.max(150, Math.min(w, h) * 0.46));
-    let best = { rows: 1, d: 0 };
-    for (let rows = 1; rows <= n; rows++) {
-      const perRow = Math.ceil(n / rows);
-      // запас по высоте на покачивание и разнобой рядов
-      const d = Math.min(cap, w / (perRow * gap), h / (rows * gap + 0.15));
-      // лишний ряд берём, только если пузыри от этого заметно крупнее
-      if (d > best.d * 1.2) best = { rows, d };
-    }
-    const d = best.d;
-    const perRow = Math.ceil(n / best.rows);
-    const points = [];
-    for (let i = 0; i < n; i++) {
-      const row = Math.floor(i / perRow);
-      const inRow = Math.min(perRow, n - row * perRow);
-      const col = i % perRow;
-      // лёгкий разнобой по высоте, чтобы пузыри висели не по линейке
-      const drift = (((i * 37) % 7) - 3) * d * 0.035;
-      points.push({
-        x: w / 2 + (col - (inRow - 1) / 2) * d * gap,
-        y: h / 2 + (row - (best.rows - 1) / 2) * d * gap + drift,
-      });
-    }
-    return { d, points };
-  };
-
-  const place = (animate) => {
-    if (!current) return;
-    const { items, origin } = current;
-    const box = stage.getBoundingClientRect();
-    const { d, points } = layout(items.length, box.width, box.height);
-    [...stage.children].forEach((node, i) => {
-      const p = points[i];
-      node.style.width = node.style.height = `${d}px`;
-      node.style.left = `${p.x - d / 2}px`;
-      node.style.top = `${p.y - d / 2}px`;
-      node.style.setProperty("--fx", `${origin.x - box.left - p.x}px`);
-      node.style.setProperty("--fy", `${origin.y - box.top - p.y}px`);
-      node.style.animationDelay = `${i * 90}ms`;
-      if (!animate) node.style.animation = "none";
-    });
-  };
-
-  window.openSectionModal = (bubble) => {
-    const tag = bubble.dataset.section;
-    // сначала кейсы, для которых это направление основное (первый тег), потом остальные
-    const items = (window.CASES || [])
-      .filter((c) => c.tags.includes(tag))
-      .sort((a, b) => a.tags.indexOf(tag) - b.tags.indexOf(tag));
-    title.textContent = bubble.innerText.replace(/\s+/g, " ").trim();
-    // вайбкодинг тесно связан с архивом инструментов — даём перейти туда прямо отсюда
-    related.hidden = tag !== "vibe";
-
-    const r = bubble.getBoundingClientRect();
-    current = { items, origin: { x: r.left + r.width / 2, y: r.top + r.height / 2 } };
-    stage.classList.toggle("is-empty", !items.length);
-    if (!items.length) {
-      stage.replaceChildren(
-        Object.assign(document.createElement("p"), {
-          className: "orbit__empty",
-          textContent: `скоро здесь появятся кейсы. ${bubble.dataset.sectionText || ""}`.trim(),
-        }),
-      );
-      current = null;
-    } else {
-      stage.replaceChildren(
-        ...items.map((item) => {
-          const wrap = document.createElement("div");
-          wrap.className = "orbit__item";
-          // пузырь: заставка на весь круг, стекло — блик и кант из styles.css
-          const a = document.createElement("a");
-          a.className = "orbit__bubble";
-          a.href = `./case.html?id=${encodeURIComponent(item.id)}`;
-          a.setAttribute("aria-label", item.title);
-          // лёгкая квадратная миниатюра (assets/thumbs, см. thumbs.py); проявляется, когда загрузилась
-          const img = document.createElement("img");
-          img.alt = "";
-          img.decoding = "async";
-          img.addEventListener("load", () => a.classList.add("is-loaded"), { once: true });
-          img.addEventListener("error", () => {
-            img.src = window.caseImage(item, item.cover);
-          }, { once: true });
-          img.src = window.caseThumb(item);
-          if (img.complete && img.naturalWidth) a.classList.add("is-loaded");
-          a.append(img);
-          wrap.append(a);
-          return wrap;
-        }),
-      );
-    }
-    openModal(sectionModal);
-    place(true);
-  };
-
-  // миниатюры всех пузырей подгружаем заранее, когда страница уже ничем не занята
-  const preloadThumbs = () => (window.CASES || []).forEach((item) => {
-    new Image().src = window.caseThumb(item);
-  });
-  window.addEventListener("load", () => {
-    if ("requestIdleCallback" in window) requestIdleCallback(preloadThumbs, { timeout: 4000 });
-    else setTimeout(preloadThumbs, 2500);
-  }, { once: true });
-
-  window.addEventListener("resize", () => {
-    if (sectionModal.classList.contains("is-open")) place(false);
-  });
-
-  // закрытие: пузыри по очереди лопаются, разбрызгивая капли, и только потом гаснет фон
-  let popping = false;
-  window.popSectionModal = () => {
-    const bubbles = [...stage.querySelectorAll(".orbit__item")];
-    if (popping) return;
-    if (!bubbles.length || matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      closeModal(sectionModal);
-      return;
-    }
-    popping = true;
-    const step = 70;
-    // лопаются вразнобой, а не по порядку
-    const order = bubbles.map((_, i) => i).sort(() => Math.random() - 0.5);
-    order.forEach((index, k) => {
-      const node = bubbles[index];
-      node.style.setProperty("--pop-delay", `${k * step}ms`);
-      for (let i = 0; i < 9; i++) {
-        const drop = document.createElement("span");
-        drop.className = "orbit__drop";
-        const angle = (i / 9) * Math.PI * 2 + Math.random() * 0.5;
-        const reach = (node.offsetWidth / 2) * (1.05 + Math.random() * 0.45);
-        drop.style.setProperty("--dx", `${Math.cos(angle) * reach}px`);
-        drop.style.setProperty("--dy", `${Math.sin(angle) * reach}px`);
-        drop.style.setProperty("--size", `${8 + Math.random() * 12}px`);
-        node.append(drop);
-      }
-      node.classList.add("is-popping");
-    });
-    window.setTimeout(() => {
-      closeModal(sectionModal);
-      popping = false;
-      window.setTimeout(() => {
-        if (!sectionModal.classList.contains("is-open")) stage.replaceChildren();
-      }, 300);
-    }, bubbles.length * step + 420);
-  };
-}
-
 if (topbar && topbarMenuButton) {
   const syncTopbarCompactState = () => {
     if (!topbar) {

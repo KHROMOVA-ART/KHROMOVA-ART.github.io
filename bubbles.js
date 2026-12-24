@@ -1,5 +1,5 @@
 // Баблы свободно плавают по первому экрану: медленный дрейф, отскок от краёв и друг от друга.
-// Их можно схватить и перетащить (или бросить), а клик без перетаскивания открывает окно раздела.
+// Их можно схватить и перетащить (или бросить), а клик без перетаскивания ведёт в раздел.
 // Плавание и перетаскивание — только на десктопе (>1120px); на мобильных остаётся колонка из styles.css.
 (() => {
   const canvas = document.querySelector(".hero__canvas");
@@ -34,7 +34,6 @@
   let raf = 0;
   let last = 0;
   let visible = true;
-  let suppressClick = false;
   let covered = false;
 
   const bounds = () => ({
@@ -217,6 +216,7 @@
   const itemOf = (el) => items.find((it) => it.el === el);
 
   els.forEach((el) => {
+    let suppressClick = false;
     el.addEventListener("pointerenter", () => { const it = itemOf(el); if (it) it.hover = true; });
     el.addEventListener("pointerleave", () => { const it = itemOf(el); if (it) it.hover = false; });
 
@@ -266,7 +266,7 @@
       if (!d || d.id !== e.pointerId) return;
       it.drag = null;
       el.classList.remove("is-dragging");
-      if (!d.moved) return; // это клик — откроется окно
+      if (!d.moved) return;
       suppressClick = true;
       // бросок: скорость по последним ~90 мс движения
       const a = d.samples[0];
@@ -288,19 +288,15 @@
     el.addEventListener("pointerup", release);
     el.addEventListener("pointercancel", release);
 
-    // клик (или Enter с клавиатуры) открывает окно раздела, перетаскивание — нет
+    // Обычную навигацию ссылки блокируем только после перетаскивания.
     el.addEventListener("click", (e) => {
-      e.preventDefault();
-      if (suppressClick) {
-        suppressClick = false;
-        return;
-      }
-      if (typeof window.openSectionModal === "function") window.openSectionModal(el);
+      if (suppressClick && e.detail !== 0) e.preventDefault();
+      suppressClick = false;
     });
     el.addEventListener("dragstart", (e) => e.preventDefault());
   });
 
-  // под окном раздела или резюме баблы замирают (см. syncCovered в script.js); курсор уходит на окно
+  // Под резюме баблы замирают (см. syncCovered в script.js); курсор уходит на окно
   // без pointerleave, поэтому заодно сбрасываем «наведён», иначе бабл остался бы стоять навсегда
   window.addEventListener("site:covered", (e) => {
     covered = e.detail;

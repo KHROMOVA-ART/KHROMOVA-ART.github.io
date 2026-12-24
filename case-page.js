@@ -47,15 +47,31 @@
   const grid = document.getElementById("grid");
   if (grid) {
     const filters = document.getElementById("filters");
-    const used = Object.keys(tags).filter((t) => cases.some((c) => c.tags.includes(t)));
-    let active = used.includes(params.get("tag")) ? params.get("tag") : "all";
+    const directions = Object.keys(tags);
+    const requestedTag = params.get("tag");
+    let active = directions.includes(requestedTag) ? requestedTag : "all";
+    const archiveLink = el("a", "projects__filter", "архив дизайн-инструментов →");
+    archiveLink.href = "./tools.html";
 
     const render = () => {
-      grid.replaceChildren(...cases.filter((c) => active === "all" || c.tags.includes(active)).map(card));
-      filters.querySelectorAll("button").forEach((b) => b.classList.toggle("is-active", b.dataset.tag === active));
+      const items = active === "all" ? cases : cases
+        .filter((c) => c.tags.includes(active))
+        .sort((a, b) => a.tags.indexOf(active) - b.tags.indexOf(active));
+      if (items.length) {
+        grid.replaceChildren(...items.map(card));
+      } else {
+        grid.replaceChildren(el("p", null, "Скоро здесь появятся кейсы."));
+      }
+      if (active === "vibe") filters.append(archiveLink);
+      else archiveLink.remove();
+      filters.querySelectorAll("button").forEach((b) => {
+        const selected = b.dataset.tag === active;
+        b.classList.toggle("is-active", selected);
+        b.setAttribute("aria-pressed", String(selected));
+      });
     };
 
-    for (const t of ["all", ...used]) {
+    for (const t of ["all", ...directions]) {
       const b = el("button", "projects__filter", t === "all" ? "все" : tags[t]);
       b.type = "button";
       b.dataset.tag = t;
