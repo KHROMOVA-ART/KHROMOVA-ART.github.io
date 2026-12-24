@@ -178,11 +178,6 @@
   display: block;
   width: 100%;
   height: auto;
-  transition: scale 600ms ease;
-}
-
-.case__shot-button:hover img {
-  scale: 1.02;
 }
 
 .case__shot figcaption {
@@ -605,6 +600,19 @@
 
   .projects__title {
     font-size: 8.9vw;
+  }
+
+  .projects__filters {
+    position: relative;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 14px -6px 20px;
+    padding: 6px;
+  }
+
+  .projects__filter {
+    flex: none;
+    white-space: nowrap;
   }
 
   .case-section {

@@ -3,19 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Екатерина Хромова — арт-директор, бренд-менеджер</title>
+    <title>Екатерина Хромова — арт-директор</title>
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="icon" type="image/png" sizes="32x32" href="/assets/icons/icon-32.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/icon-192.png" />
     <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
     <meta
       name="description"
-      content="Сайт-визитка Екатерины Хромовой — арт-директора, бренд-менеджера и креативного дизайнера."
+      content="Портфолио Екатерины Хромовой, арт-директора. Визуальные системы, брендинг и анимация от концепции до запуска."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Michroma&display=swap" rel="stylesheet" />
-    <link rel="stylesheet" href="./styles.css?v=direct-sections" />
+    <link rel="stylesheet" href="./styles.css?v=project-navigation" />
   </head>
   <body>
     <div class="loader" id="loader" aria-live="polite">
@@ -33,15 +33,17 @@
         </button>
         <div class="topbar__group topbar__group--intro">
           <div class="topbar__meta">ЕКАТЕРИНА ХРОМОВА<span class="topbar__meta-sep"> • </span><br class="topbar__meta-br" />ПОРТФОЛИО • 2026<span class="topbar__meta-city"> • МОСКВА</span></div>
+          <p class="topbar__compact-role">Арт-директор</p>
           <div class="topbar__left-copy">
             От&nbsp;анализа и&nbsp;концепции до&nbsp;команды, сайта, презентации и&nbsp;визуального мира проекта.
           </div>
+          <a class="projects-cta topbar__projects-cta" href="./projects.html">Смотреть проекты <span aria-hidden="true">→</span></a>
         </div>
         <div class="topbar__right-frame">
           <div class="topbar__group topbar__group--about">
             <div class="topbar__about-label">ОБО МНЕ</div>
             <div class="topbar__right-copy">
-              арт-директор, бренд-менеджер и&nbsp;креативный дизайнер: создаю визуальные системы, digital-опыт и&nbsp;проекты от&nbsp;идеи до&nbsp;реализации
+              Арт-директор. Задаю визуальное направление, создаю визуальные системы и&nbsp;веду проекты от&nbsp;идеи до&nbsp;реализации.
             </div>
           </div>
           <div class="topbar__group topbar__group--contacts">
@@ -61,7 +63,7 @@
         </div>
         <div class="topbar__mobile-panel" id="topbar-mobile-panel" aria-hidden="true">
           <nav class="topbar__mobile-nav" aria-label="Мобильная навигация по разделам">
-            <a href="./projects.html">все проекты</a>
+            <a href="./projects.html">смотреть проекты</a>
             <a href="./tools.html">архив</a>
             <button class="topbar__mobile-journey" id="journey-trigger-mobile" type="button" aria-haspopup="dialog" aria-controls="journey-modal">резюме</button>
           </nav>
@@ -74,7 +76,7 @@
               От&nbsp;анализа и&nbsp;концепции до&nbsp;команды, сайта, презентации и&nbsp;визуального мира проекта.
             </div>
             <div class="topbar__right-copy">
-              арт-директор, бренд-менеджер и&nbsp;креативный дизайнер: создаю визуальные системы, digital-опыт и&nbsp;проекты от&nbsp;идеи до&nbsp;реализации
+              Арт-директор. Задаю визуальное направление, создаю визуальные системы и&nbsp;веду проекты от&nbsp;идеи до&nbsp;реализации.
             </div>
           </div>
           <div class="topbar__mobile-section">
@@ -106,9 +108,11 @@
             </div>
           </div>
           <div class="hero__veil" aria-hidden="true"></div>
-          <!-- мобильная версия: разделы спрятаны в кнопку «проекты» -->
           <div class="hero__sections-veil" id="hero-sections-veil" aria-hidden="true"></div>
-          <button class="hero__projects" id="hero-projects" type="button" aria-expanded="false">проекты</button>
+          <div class="hero__actions">
+            <a class="projects-cta" href="./projects.html">Смотреть проекты <span aria-hidden="true">→</span></a>
+            <button class="hero__projects" id="hero-projects" type="button" aria-expanded="false">Категории</button>
+          </div>
           <a class="hero__bubble hero__bubble--env" href="./projects.html?tag=env">средовой<br />дизайн</a>
           <a class="hero__bubble hero__bubble--product" href="./projects.html?tag=product">продуктовый<br />дизайн</a>
           <a class="hero__bubble hero__bubble--motion" href="./projects.html?tag=motion">арт-дирекшн<br />анимации</a>
@@ -124,9 +128,7 @@
           <a class="hero__bubble hero__bubble--fun" href="./projects.html?tag=fun">дурачество</a>
           <div class="hero__footer">
             <nav class="hero__bottom-nav" aria-label="Навигация по разделам">
-              <a class="archive-link archive-link--start" href="./projects.html">проекты<span class="archive-bubble" aria-hidden="true">библиотека<br />всех моих работ</span></a>
-              <span>•</span>
-              <a class="archive-link" href="./tools.html">архив<span class="archive-bubble" aria-hidden="true">созданные мною<br />дизайн-инструменты</span></a>
+              <a class="archive-link archive-link--start" href="./tools.html">архив<span class="archive-bubble" aria-hidden="true">созданные мною<br />дизайн-инструменты</span></a>
             </nav>
             <button class="hero__bottom-note" id="journey-trigger" type="button" aria-haspopup="dialog" aria-controls="journey-modal">
               резюме<span class="archive-bubble" aria-hidden="true">больше о моём опыте<br />и профессиональном пути</span>
@@ -150,12 +152,12 @@
           <div class="cv__photo-slot" id="cv-photo-slot"></div>
           <header class="cv__head">
             <h2 class="cv__name" id="journey-title">екатерина хромова</h2>
-            <p class="cv__role">менеджер креативных проектов / бренд-менеджер</p>
+            <p class="cv__role">арт-директор</p>
             <p class="cv__meta">Москва · 21 год · <a href="mailto:knopa.khrom@yandex.ru">knopa.khrom@yandex.ru</a> · <a href="https://t.me/knopa_khrom" target="_blank" rel="noreferrer">t.me/knopa_khrom</a></p>
           </header>
 
           <p class="cv__lead">
-            Менеджер креативных проектов: 50+ реализованных проектов за последние 4 года. Среди них — дизайн интерьеров
+            Арт-директор. За последние четыре года реализовала больше 50 проектов. Среди них — дизайн интерьеров
             креативных кластеров; упаковка бренда и сайт-визитка киностудии с нуля, которые принесли студии больше
             5 успешных партнёрств (Utair, Т-Банк, KGM); арт-дирекшн и вёрстка книжного издания тиражом 50 штук;
             арт-дирекшн контент-мультсериала для премиального посёлка «Папушево парк» — от разработки визуала до набора
@@ -164,16 +166,14 @@
           <p class="cv__lead">
             Выстраиваю ИИ-пайплайны, которые сокращают рутину с часов до минут: клиентская презентация — с ~4 часов
             до 20–30 минут. Владею всем пакетом Adobe, Figma, MindMap-практиками и гибким воркфлоу с нейросетями,
-            применяю художественное и математическое образование в решении задач. Ищу роль, в которой смогу отвечать
-            не только за дизайн, а за визуальное направление продукта или бренда целиком — от концепции до реализации,
-            от стратегии до выручки, — и команду, где смогу решать сложные задачи, нести высокую ответственность
-            и расти в управлении креативными проектами.
+            применяю художественное и математическое образование в решении задач. Ищу роль арт-директора, в которой
+            смогу отвечать за визуальное направление продукта или бренда от концепции до запуска и руководить креативной командой.
           </p>
 
           <h3 class="cv__section">опыт</h3>
 
           <article class="cv__job">
-            <h4>Арт-директор, бренд-дизайнер <span>(фриланс)</span></h4>
+            <h4>Арт-директор <span>(фриланс)</span></h4>
             <p class="cv__where">Частные заказчики · Москва · 2026 — н.в.</p>
             <ul>
               <li>Арт-директор и тимлид ИИ-мультсериала для премиального посёлка: отобрала 3 ИИ-креаторов из 70–80 кандидатов, выстроила производство (раскадровка, генерация, озвучка, монтаж, переделки), вела концепцию, персонажей и сценарий через согласования. Пилот выпущен за 3 недели — заказчик продлил проект на 10 серий.</li>
@@ -197,10 +197,10 @@
           </article>
 
           <article class="cv__job">
-            <h4>Бренд-менеджер <span>(ранее — ИИ-креатор и дизайнер презентаций)</span></h4>
+            <h4>Арт-директор <span>(ранее — ИИ-креатор и дизайнер презентаций)</span></h4>
             <p class="cv__where">Киностудия «Москва» — ИИ-видеостудия · Москва · октябрь 2025 — июнь 2026 · 9 месяцев</p>
             <ul>
-              <li>Отвечала за брендинг компании, визуальные коммуникации и внешние коллаборации.</li>
+              <li>Отвечала за визуальное направление студии, включая айдентику и коммуникации, и вела внешние коллаборации.</li>
               <li>Разработала и запустила сайт студии (вёрстка в Figma + вайб-кодинг).</li>
               <li>Лично разработала 17 презентаций и коммерческих предложений для промышленных и B2B-клиентов — кейсы KGM, Т-Банк «Эмоции», тендер Utair, СКБ «Медрентех», посёлок МОНАВИ, включая 3 адаптивных лендинга на вайб-кодинге вместо статичных презентаций.</li>
               <li>Развивала маркетинг и PR студии.</li>
@@ -361,7 +361,7 @@
       }
     </script>
     <script src="./typograf.js?v=fig-125"></script>
-    <script src="./script.js?v=direct-sections"></script>
+    <script src="./script.js?v=project-navigation"></script>
     <script src="./glass.js?v=fig-125"></script>
     <script src="./bubbles.js?v=direct-sections"></script>
     <script type="module" src="./character.js?v=fig-125"></script>

@@ -12,12 +12,16 @@
     return node;
   };
 
-  const caseUrl = (item) => `./case.html?id=${encodeURIComponent(item.id)}`;
+  const requestedTag = params.get("tag");
+  const selectedTag = Object.hasOwn(tags, requestedTag) ? requestedTag : "";
+  const projectsUrl = (tag) => tag ? `./projects.html?tag=${encodeURIComponent(tag)}` : "./projects.html";
 
   // --- карточка кейса (сетка проектов) ---
-  const card = (item) => {
+  const card = (item, tag) => {
     const a = el("a", "project-card");
-    a.href = caseUrl(item);
+    const query = new URLSearchParams({ id: item.id });
+    if (tag) query.set("tag", tag);
+    a.href = `./case.html?${query}`;
     // рамка 16:9: широкие обложки заполняют её, а вертикальные и квадратные показываются целиком
     // на размытой копии самих себя — ничего не обрезается
     const frame = el("span", "project-card__frame");
@@ -48,17 +52,16 @@
   if (grid) {
     const filters = document.getElementById("filters");
     const directions = Object.keys(tags);
-    const requestedTag = params.get("tag");
-    let active = directions.includes(requestedTag) ? requestedTag : "all";
+    let active = selectedTag;
     const archiveLink = el("a", "projects__filter", "архив дизайн-инструментов →");
     archiveLink.href = "./tools.html";
 
     const render = () => {
-      const items = active === "all" ? cases : cases
+      const items = active ? cases
         .filter((c) => c.tags.includes(active))
-        .sort((a, b) => a.tags.indexOf(active) - b.tags.indexOf(active));
+        .sort((a, b) => a.tags.indexOf(active) - b.tags.indexOf(active)) : cases;
       if (items.length) {
-        grid.replaceChildren(...items.map(card));
+        grid.replaceChildren(...items.map((item) => card(item, active)));
       } else {
         grid.replaceChildren(el("p", null, "Скоро здесь появятся кейсы."));
       }
@@ -71,18 +74,22 @@
       });
     };
 
-    for (const t of ["all", ...directions]) {
-      const b = el("button", "projects__filter", t === "all" ? "все" : tags[t]);
+    for (const t of ["", ...directions]) {
+      const b = el("button", "projects__filter", t ? tags[t] : "все");
       b.type = "button";
       b.dataset.tag = t;
       b.addEventListener("click", () => {
         active = t;
-        history.replaceState(null, "", t === "all" ? "./projects.html" : `./projects.html?tag=${t}`);
+        history.replaceState(null, "", projectsUrl(t));
         render();
       });
       filters.append(b);
     }
     render();
+    const activeFilter = filters.querySelector('button[aria-pressed="true"]');
+    if (activeFilter && filters.scrollWidth > filters.clientWidth) {
+      filters.scrollLeft = activeFilter.offsetLeft - (filters.clientWidth - activeFilter.offsetWidth) / 2;
+    }
     return;
   }
 
@@ -92,6 +99,12 @@
   if (!root || index < 0) return;
   const item = cases[index];
   document.title = `${item.title} — Екатерина Хромова`;
+  if (selectedTag) {
+    const back = document.getElementById("case-back");
+    back.href = projectsUrl(selectedTag);
+    back.textContent = "← к подборке";
+    back.setAttribute("aria-label", `Вернуться в раздел «${tags[selectedTag]}»`);
+  }
 
   // структура рассказа: шапка → обложка → разделы (основное, исследование, процесс, результат) → ещё кейсы
   const head = el("header", "case__head");
@@ -107,7 +120,7 @@
   const tagRow = el("div", "case__tags");
   for (const t of item.tags) {
     const a = el("a", "case__tag", tags[t]);
-    a.href = `./projects.html?tag=${t}`;
+    a.href = projectsUrl(t);
     tagRow.append(a);
   }
   if (item.link) {
@@ -304,18 +317,28 @@
     }
   }
 
-  // ещё кейсы: до трёх следующих по списку
+  // Ещё кейсы по общим тегам, с приоритетом у основного направления.
   const footer = el("footer", "case__footer");
-  const others = [1, 2, 3].map((k) => cases[(index + k) % cases.length]).filter((c, k, arr) => c !== item && arr.indexOf(c) === k);
+  const others = cases
+    .filter((candidate) => candidate !== item)
+    .map((candidate) => {
+      const overlap = candidate.tags.filter((tag) => item.tags.includes(tag));
+      const score = overlap.length + (overlap.includes(item.tags[0]) ? 1 : 0);
+      return { candidate, score };
+    })
+    .filter(({ score }) => score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3);
   const moreHead = el("div", "case__more-head");
-  moreHead.append(el("h2", "case-section__title", "ещё кейсы"));
-  const all = el("a", "case__all", "все проекты →");
-  all.href = "./projects.html";
+  if (others.length) moreHead.append(el("h2", "case-section__title", "ещё кейсы"));
+  const all = el("a", "case__all", selectedTag ? "к подборке →" : "все проекты →");
+  all.href = projectsUrl(selectedTag);
+  if (selectedTag) all.setAttribute("aria-label", `Вернуться в раздел «${tags[selectedTag]}»`);
   moreHead.append(all);
   footer.append(moreHead);
   if (others.length) {
     const grid = el("div", "projects__grid case__more");
-    for (const c of others) grid.append(card(c));
+    for (const { candidate } of others) grid.append(card(candidate, selectedTag));
     footer.append(grid);
   }
 

@@ -308,6 +308,42 @@ body {
   max-width: 368px;
 }
 
+.projects-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: fit-content;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 100px;
+  background: #312723;
+  color: #fff;
+  font: 16px/1.2 "Cygre Medium", "Helvetica Neue", Arial, sans-serif;
+  text-decoration: none;
+}
+
+.projects-cta:hover {
+  background: #513f37;
+}
+
+.projects-cta:focus-visible,
+.hero__projects:focus-visible {
+  outline: 2px solid #312723;
+  outline-offset: 3px;
+}
+
+.topbar__compact-role,
+.topbar.topbar--compact .topbar__projects-cta {
+  display: none;
+}
+
+.topbar.topbar--compact .topbar__compact-role {
+  display: block;
+  margin: 4px 0 0;
+  font: 14px/1.2 "Cygre Medium", "Helvetica Neue", Arial, sans-serif;
+}
+
 .topbar__contact-row {
   display: grid;
   justify-items: start;
@@ -1938,9 +1974,8 @@ main {
   background: #fff;
 }
 
-/* мобильная главная (Figma 33:2): одна кнопка «проекты» под именем, разделы выплывают из неё пузырями,
-   фон плавно мутнеет; координаты пузырей считает script.js */
-.hero__projects,
+/* На мобильном «Категории» открывают пузыри. Главная ссылка ведёт сразу в проекты. */
+.hero__actions,
 .hero__sections-veil {
   display: none;
 }
@@ -1956,20 +1991,21 @@ main {
     top: 150px;
   }
 
-  .hero__projects {
+  .hero__actions {
     position: absolute;
     z-index: 7;
-    top: 114px;
-    left: 50%;
+    top: 108px;
+    inset-inline: 12px;
     display: flex;
-    align-items: center;
+    gap: 8px;
     justify-content: center;
-    width: 206px;
-    height: 76px;
-    padding: 14px 34px;
+  }
+
+  .hero__projects {
+    min-height: 44px;
+    padding: 8px 14px;
     border: 0;
-    border-radius: 29.677px;
-    translate: -50% 0;
+    border-radius: 100px;
     background: linear-gradient(155.18deg, rgba(255, 255, 255, 0.48) 5.61%, rgba(255, 255, 255, 0.48) 15.53%, rgba(227, 157, 231, 0.24) 46.1%, rgba(255, 255, 255, 0.24) 105.36%);
     -webkit-backdrop-filter: blur(6px) saturate(1.4);
     backdrop-filter: blur(6px) saturate(1.4);
@@ -1978,11 +2014,10 @@ main {
       0 1.141px 1.141px rgba(253, 219, 146, 0.25),
       0 -2.281px 8.903px rgba(167, 178, 235, 0.38),
       0 1.187px 8.903px rgba(255, 255, 255, 0.38);
-    color: #6e6765;
+    color: #312723;
     font-family: "Cygre Medium", "Helvetica Neue", Arial, sans-serif;
-    font-size: 20px;
-    line-height: 1.05;
-    text-transform: lowercase;
+    font-size: 16px;
+    line-height: 1.2;
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
     transition: scale 520ms cubic-bezier(0.34, 1.7, 0.5, 1);
@@ -2139,12 +2174,6 @@ main {
     backdrop-filter: blur(10px) saturate(1.3);
   }
 }
-@media (max-width: 1120px) {
-  .hero__projects {
-    color: #312723;
-  }
-}
-
 /* абзацы без одинокого слова в последней строке (поддерживающие браузеры) */
 p, li, figcaption, .case__intro, .topbar__right-copy, .topbar__left-copy {
   text-wrap: pretty;
