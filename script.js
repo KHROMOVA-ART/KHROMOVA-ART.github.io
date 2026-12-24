@@ -1,134 +1,9 @@
-const loader = document.getElementById("loader");
-const loaderPercent = document.getElementById("loader-percent");
-const heroVideo = document.getElementById("hero-video");
 const topbar = document.querySelector(".topbar");
 const topbarMenuButton = document.getElementById("topbar-menu-button");
 const journeyTrigger = document.getElementById("journey-trigger");
 const journeyTriggerMobile = document.getElementById("journey-trigger-mobile");
 const journeyModal = document.getElementById("journey-modal");
 const journeyCloseItems = document.querySelectorAll("[data-journey-close]");
-
-let displayProgress = 0;
-let targetProgress = 0;
-let rafId = 0;
-let revealTriggered = false;
-let loaderFallbackTimerId = 0;
-
-const syncHeroMediaState = () => {
-  if (!heroVideo) {
-    return;
-  }
-
-  if (window.innerWidth <= 1120) {
-    heroVideo.pause();
-    return;
-  }
-
-  const playPromise = heroVideo.play();
-  if (playPromise && typeof playPromise.catch === "function") {
-    playPromise.catch(() => {});
-  }
-};
-
-const renderProgress = () => {
-  displayProgress += (targetProgress - displayProgress) * 0.08;
-
-  if (targetProgress === 100 && 100 - displayProgress < 0.35) {
-    displayProgress = 100;
-  }
-
-  if (loaderPercent) {
-    loaderPercent.textContent = `${Math.round(displayProgress)}%`;
-  }
-
-  if (displayProgress < 99.9 || targetProgress < 100) {
-    rafId = requestAnimationFrame(renderProgress);
-    return;
-  }
-
-  if (!revealTriggered && loader) {
-    revealTriggered = true;
-    loader.classList.add("is-hidden");
-    window.setTimeout(() => {
-      loader.remove();
-    }, 800);
-  }
-};
-
-const setTargetProgress = (value) => {
-  targetProgress = Math.max(targetProgress, Math.min(value, 100));
-  if (!rafId) {
-    rafId = requestAnimationFrame(renderProgress);
-  }
-};
-
-const finalizeLoader = () => {
-  if (loaderFallbackTimerId) {
-    window.clearTimeout(loaderFallbackTimerId);
-    loaderFallbackTimerId = 0;
-  }
-
-  setTargetProgress(100);
-};
-
-const armLoaderFallback = (delay = 2200) => {
-  if (loaderFallbackTimerId) {
-    window.clearTimeout(loaderFallbackTimerId);
-  }
-
-  loaderFallbackTimerId = window.setTimeout(() => {
-    finalizeLoader();
-  }, delay);
-};
-
-setTargetProgress(12);
-
-if (document.readyState === "interactive" || document.readyState === "complete") {
-  setTargetProgress(28);
-} else {
-  document.addEventListener("DOMContentLoaded", () => setTargetProgress(28), { once: true });
-}
-
-window.addEventListener("load", () => {
-  setTargetProgress(60);
-  if (heroVideo) {
-    armLoaderFallback();
-  }
-});
-
-if (heroVideo) {
-  heroVideo.addEventListener("loadedmetadata", () => setTargetProgress(72), { once: true });
-  heroVideo.addEventListener("loadeddata", () => setTargetProgress(80), { once: true });
-  heroVideo.addEventListener("canplay", () => setTargetProgress(88), { once: true });
-  heroVideo.addEventListener("playing", finalizeLoader, { once: true });
-  heroVideo.addEventListener("canplaythrough", finalizeLoader, { once: true });
-  heroVideo.addEventListener("error", finalizeLoader, { once: true });
-  heroVideo.addEventListener("stalled", finalizeLoader, { once: true });
-  heroVideo.addEventListener("suspend", finalizeLoader, { once: true });
-  heroVideo.addEventListener("abort", finalizeLoader, { once: true });
-
-  if (heroVideo.readyState >= 2) {
-    setTargetProgress(72);
-  }
-
-  if (heroVideo.readyState >= 3) {
-    setTargetProgress(88);
-  }
-
-  if (heroVideo.readyState >= 4) {
-    finalizeLoader();
-  }
-} else if (document.getElementById("character-host")) {
-  window.addEventListener("character:ready", finalizeLoader, { once: true });
-  window.addEventListener("load", () => armLoaderFallback(8000), { once: true });
-} else {
-  window.addEventListener("load", () => {
-    finalizeLoader();
-  }, { once: true });
-}
-
-syncHeroMediaState();
-window.addEventListener("resize", syncHeroMediaState);
 
 // всё, что под мутным экраном, неактивно: шапка («кто я») не ловит нажатия, пока открыто окно
 // или раскрыты разделы под кнопкой «проекты»; открытая панель «кто я» при этом закрывается
@@ -137,7 +12,7 @@ const syncCovered = () => {
   const covered = !!document.querySelector(".journey-modal.is-open") || !!document.querySelector(".hero__canvas.is-sections");
   topbar.inert = covered;
   topbar.classList.toggle("is-covered", covered);
-  // под мутным экраном главная замирает: фигурка не перерисовывается, пузыри разделов не плавают —
+  // под мутным экраном главная замирает: фигурка не перерисовывается, орбита останавливается —
   // иначе браузер каждый кадр заново размывает всё, что движется под окном, и сайт тормозит
   if (window.siteCovered !== covered) {
     window.siteCovered = covered;

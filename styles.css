@@ -57,161 +57,7 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .hero__bubble::before,
-  .hero__bubble::after,
-  .loader::before,
-  .loader__orb::after { animation: none; }
-}
-
-/* Экран загрузки на весь экран при любом размере окна.
-   Высота — 100lvh, чтобы фон уходил и под панели мобильного браузера,
-   а центр композиции (--cy) — по видимой части экрана (svh).
-   --orb — размер шара, растёт и уменьшается вместе с окном. */
-.loader {
-  --orb: clamp(190px, min(30vw, 36vh), 560px);
-  --orb: clamp(190px, min(30vw, 36svh), 560px);
-  --cy: 50vh;
-  --cy: 50svh;
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 100;
-  width: 100%;
-  height: 100vh;
-  height: 100lvh;
-  overflow: hidden;
-  background:
-    radial-gradient(circle at 50% 36%, rgba(255, 255, 255, 0.96), rgba(255, 255, 255, 0.72) 24%, transparent 52%),
-    linear-gradient(180deg, #f8f8f6 0%, #e8e4e2 100%);
-  transition: opacity 700ms ease, visibility 700ms ease;
-}
-
-.loader.is-hidden {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-/* мягкие пятна за шаром в цветах фигурки: шалфей, перламутрово-розовый, лавандовый, тёплый золотистый */
-.loader::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: var(--cy);
-  width: max(calc(var(--orb) * 1.86), 110vmin);
-  height: max(calc(var(--orb) * 1.86), 110vmin);
-  translate: -50% -50%;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 30% 32%, rgba(186, 192, 236, 0.5), transparent 42%),
-    radial-gradient(circle at 72% 34%, rgba(238, 200, 216, 0.55), transparent 40%),
-    radial-gradient(circle at 62% 76%, rgba(178, 202, 160, 0.5), transparent 42%),
-    radial-gradient(circle at 28% 72%, rgba(246, 222, 178, 0.45), transparent 40%);
-  filter: blur(26px);
-  animation: loaderAura 9s linear infinite;
-}
-
-/* Liquid Glass: прозрачная линза с белым кантом (преломление добавляет glass.js) */
-.loader__orb {
-  position: absolute;
-  z-index: 1;
-  left: 50%;
-  top: var(--cy);
-  width: var(--orb);
-  height: var(--orb);
-  margin: calc(var(--orb) / -2) 0 0 calc(var(--orb) / -2);
-  border-radius: 50%;
-  isolation: isolate;
-  overflow: hidden;
-  background:
-    radial-gradient(circle at 32% 24%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 38%),
-    rgba(255, 255, 255, 0.08);
-  -webkit-backdrop-filter: blur(4px) saturate(1.15) brightness(1.04);
-  backdrop-filter: blur(4px) saturate(1.15) brightness(1.04);
-  box-shadow:
-    inset 3px 3px 0 rgba(255, 255, 255, 0.95),
-    inset -2px -2px 0 rgba(255, 255, 255, 0.55),
-    inset 0 0 36px rgba(255, 255, 255, 0.5),
-    inset 0 -18px 30px rgba(120, 130, 170, 0.08),
-    0 2px 2px rgba(253, 219, 146, 0.25),
-    0 -4px 18px rgba(167, 178, 235, 0.38),
-    0 24px 46px rgba(110, 110, 140, 0.14);
-  animation: loaderFloat 4.2s ease-in-out infinite;
-}
-
-/* световой кант стекла */
-.loader__orb::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  padding: 1.5px;
-  background: conic-gradient(
-    from var(--pearl-angle, 0deg),
-    #fff, #f2cfdc 12%, #fff 25%, #cfd3f2 40%, #fff 55%, #d3e2c8 68%, #fff 80%, #f6e2bf 90%, #fff
-  );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  animation: pearlSpin 10s linear infinite reverse;
-  pointer-events: none;
-}
-
-.loader__sheen {
-  position: absolute;
-  border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0));
-  filter: blur(3px);
-}
-
-.loader__sheen--one {
-  width: 16.4%;
-  height: 37%;
-  left: 18%;
-  top: 11%;
-  transform: rotate(36deg);
-  opacity: 0.8;
-}
-
-.loader__sheen--two {
-  width: 9.3%;
-  height: 20.7%;
-  right: 16.4%;
-  bottom: 14.3%;
-  transform: rotate(36deg);
-  opacity: 0.45;
-}
-
-.loader__percent {
-  position: absolute;
-  left: 50%;
-  top: var(--cy);
-  transform: translate(-50%, calc(-50% + 2px));
-  z-index: 2;
-  font-family: "AKONY", "Michroma", "Helvetica Neue", Arial, sans-serif;
-  font-size: calc(var(--orb) * 0.136);
-  line-height: 1;
-  letter-spacing: -0.04em;
-  color: rgba(49, 39, 35, 0.88);
-}
-
-.loader__note {
-  position: absolute;
-  left: 50%;
-  top: calc(var(--cy) + var(--orb) / 2 + clamp(28px, 5svh, 56px));
-  width: min(440px, calc(100vw - 48px));
-  margin: 0;
-  transform: translateX(-50%);
-  color: #6e6765;
-  font-family: "Cygre Light", "Helvetica Neue", Arial, sans-serif;
-  font-size: clamp(14px, calc(var(--orb) * 0.052), 20px);
-  line-height: 1.3;
-  text-align: center;
-  opacity: 0;
-  animation: loaderNote 600ms ease 2.5s forwards;
-}
-
-@keyframes loaderNote {
-  to { opacity: 1; }
+  .hero__bubble::after { animation: none; }
 }
 
 .page-shell {
@@ -1091,30 +937,7 @@ main {
   background: rgba(255, 255, 255, 0.2);
 }
 
-@keyframes loaderAura {
-  to { transform: rotate(360deg); }
-}
-
-@keyframes loaderMorph {
-  0% {
-    border-radius: 43% 57% 51% 49% / 39% 40% 60% 61%;
-    transform: rotate(0deg) scale(1);
-  }
-  33% {
-    border-radius: 56% 44% 43% 57% / 51% 59% 41% 49%;
-    transform: rotate(8deg) scale(1.03);
-  }
-  66% {
-    border-radius: 48% 52% 61% 39% / 46% 38% 62% 54%;
-    transform: rotate(-7deg) scale(0.98);
-  }
-  100% {
-    border-radius: 43% 57% 51% 49% / 39% 40% 60% 61%;
-    transform: rotate(0deg) scale(1);
-  }
-}
-
-@keyframes loaderFloat {
+@keyframes closeFloat {
   0%,
   100% {
     translate: 0 0;
@@ -1619,7 +1442,7 @@ main {
   font-size: clamp(22px, 1.6vw, 30px);
   line-height: 1;
   cursor: pointer;
-  animation: loaderFloat 4.2s ease-in-out infinite;
+  animation: closeFloat 4.2s ease-in-out infinite;
   transition: scale 500ms cubic-bezier(0.34, 1.7, 0.5, 1);
 }
 
@@ -2087,7 +1910,7 @@ main {
 /* бабл «арт-дирекшн соцсетей» */
 .hero__bubble--smm { width: clamp(150px, 10vw, 180px); left: 30%; top: 84%; animation-delay: 1.5s; }
 
-/* на десктопе баблы двигает физика (bubbles.js): покачивание выключено, чтобы края касались точно */
+/* На десктопе движение задаёт орбита в bubbles.js. */
 @media (min-width: 1121px) {
   .hero__bubble {
     animation: none;
